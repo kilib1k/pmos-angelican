@@ -23,6 +23,7 @@ jobs:
             -v "$RUNNER_TEMP/pmbootstrap:/work" \
             -w /src alpine:edge sh -euxc '
               apk add --no-cache git openssl pmbootstrap
+              git config --global --add safe.directory /src
               mkdir -p /root/.config /src/artifacts
               cat > /root/.config/pmbootstrap_v3.cfg <<EOF
           [pmbootstrap]
@@ -35,7 +36,7 @@ jobs:
               collect_artifacts() {
                 status=$?
                 set +e
-                find /work -type f \( -name "*.apk" -o -name "*.img" -o -name "*.zip" -o -name "*.log" \) -print |
+                find /work -type f \( -name "*.apk" -o -name "*.img" -o -name "*.zip" -o -name "*.log" -o -name "log.txt" \) -print |
                   while IFS= read -r file; do
                     relative=${file#/work/}
                     mkdir -p "/src/artifacts/$(dirname "$relative")"
