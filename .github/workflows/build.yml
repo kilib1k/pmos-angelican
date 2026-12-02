@@ -41,7 +41,7 @@ jobs:
           work=/work
           EOF
           mkdir -p /work/cache_git
-          printf '%s\n' "$(python3 -c "import pmb.config; print(pmb.config.work_version)")" > /work/version
+          echo "$(python3 -c "import pmb.config; print(pmb.config.work_version)")" > /work/version
               collect_artifacts() {
                 status=$?
                 set +e
