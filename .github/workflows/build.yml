@@ -1,0 +1,59 @@
+name: Build Angelican port
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build packages and install image
+        run: |
+          mkdir -p "$RUNNER_TEMP/pmbootstrap"
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -v "$RUNNER_TEMP/pmbootstrap:/work" \
+            -w /src alpine:edge sh -euxc '
+              apk add --no-cache git openssl pmbootstrap
+              mkdir -p /root/.config /src/artifacts
+              cat > /root/.config/pmbootstrap_v3.cfg <<EOF
+          [pmbootstrap]
+          aports=/src
+          device=xiaomi-angelican
+          ui=none
+          user=builder
+          work=/work
+          EOF
+              collect_artifacts() {
+                status=$?
+                set +e
+                find /work -type f \( -name "*.apk" -o -name "*.img" -o -name "*.zip" -o -name "*.log" \) -print |
+                  while IFS= read -r file; do
+                    relative=${file#/work/}
+                    mkdir -p "/src/artifacts/$(dirname "$relative")"
+                    cp "$file" "/src/artifacts/$relative"
+                  done
+                exit "$status"
+              }
+              trap collect_artifacts EXIT
+              pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg --jobs 2 build linux-xiaomi-angelican
+              pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg --jobs 2 build device-xiaomi-angelican
+              pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg --jobs 2 install --no-recommends --no-sshd
+            '
+
+      - name: Upload packages, images, and build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: angelican-port-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14

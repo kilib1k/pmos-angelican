@@ -1,0 +1,64 @@
+# Based on the GPL-2.0 kernel source at:
+# https://github.com/steftim/kernel_xiaomi_angelican
+pkgname=linux-xiaomi-angelican
+pkgver=4.9.196
+pkgrel=0
+pkgdesc="Xiaomi Redmi 9C NFC kernel"
+arch="aarch64"
+_carch="arm64"
+_flavor="xiaomi-angelican"
+url="https://github.com/steftim/kernel_xiaomi_angelican"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps pmb:cross-native"
+subpackages="$pkgname-dev"
+makedepends="
+	bash
+	bc
+	bison
+	devicepkg-dev
+	flex
+	openssl-dev
+	perl
+	python3
+"
+
+_repository="kernel_xiaomi_angelican"
+_commit="7b1c75eac39a268307812e9f3aec3fe32dd87af1"
+_config="config-xiaomi-angelican.aarch64"
+_outdir="out"
+source="
+	$pkgname-$_commit.tar.gz::https://github.com/steftim/$_repository/archive/$_commit.tar.gz
+	config-pmos.fragment
+"
+builddir="$srcdir/$_repository-$_commit"
+
+prepare() {
+	default_prepare
+	cp "$builddir/arch/arm64/configs/angelican_defconfig" "$srcdir/$_config"
+	. downstreamkernel_prepare
+	"$builddir/scripts/kconfig/merge_config.sh" -m -O "$builddir/$_outdir" \
+		"$builddir/$_outdir/.config" "$srcdir/config-pmos.fragment"
+	make -C "$builddir" ARCH="$_carch" O="$_outdir" olddefconfig
+}
+
+build() {
+	unset LDFLAGS
+	make O="$_outdir" ARCH="$_carch" CC="${CC:-gcc}" \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1))-postmarketOS" \
+		Image.gz-dtb dtbs modules
+}
+
+package() {
+	downstreamkernel_package "$builddir" "$pkgdir" "$_carch" \
+		"$_flavor" "$_outdir"
+
+	make dtbs_install O="$_outdir" ARCH="$_carch" \
+		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
+	make modules_install O="$_outdir" ARCH="$_carch" \
+		INSTALL_MOD_PATH="$pkgdir" INSTALL_MOD_STRIP=1
+}
+
+sha512sums="
+AE1C4A05DCFF18114B921E99267D4AC4AF30FCDC414D0052ACDBB1ED114BD72C94136A41B2C70906363BFFEBF7AF04E27A39EADC19B7830BFAACD034A98A4A7F  linux-xiaomi-angelican-7b1c75eac39a268307812e9f3aec3fe32dd87af1.tar.gz
+76CABFA34BD4F63260D0427D1444451C3A60A0B5DA7BF44B373F4B931BE93414F4E486DFFB047D878972CE7D462E65BD5404894DD0FEE1F4CC32D67486D4C4E1  config-pmos.fragment
+"
