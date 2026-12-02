@@ -40,6 +40,8 @@ jobs:
           user=builder
           work=/work
           EOF
+          mkdir -p /work/cache_git
+          printf '%s\n' "$(python3 -c 'import pmb.config; print(pmb.config.work_version)')" > /work/version
               collect_artifacts() {
                 status=$?
                 set +e
@@ -52,7 +54,6 @@ jobs:
                 exit "$status"
               }
               trap collect_artifacts EXIT
-              pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg init
               pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg --jobs 2 build linux-xiaomi-angelican
               pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg --jobs 2 build device-xiaomi-angelican
               pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg --jobs 2 install --no-recommends --no-sshd
