@@ -63,6 +63,8 @@ jobs:
               set +x
               ci_password="$(openssl rand -hex 16)"
               printf "::add-mask::%s\n" "$ci_password"
+              # Populate loop partition nodes created inside the privileged container.
+              (while :; do mdev -s; sleep 0.1; done) &
               pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg --jobs 2 install --no-recommends --no-sshd --password "$ci_password"
             '
 
