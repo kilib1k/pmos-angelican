@@ -10,7 +10,6 @@ _flavor="xiaomi-angelican"
 url="https://github.com/steftim/kernel_xiaomi_angelican"
 license="GPL-2.0-only"
 options="!strip !check !tracedeps pmb:cross-native"
-subpackages="$pkgname-dev"
 makedepends="
 	bash
 	bc
