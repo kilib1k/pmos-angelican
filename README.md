@@ -18,8 +18,8 @@ upstream tree and copy in these package recipes:
 ```sh
 git init pmaports
 git -C pmaports remote add origin https://gitlab.postmarketos.org/postmarketOS/pmaports.git
-git -C pmaports fetch --depth 1 origin ea0a1f0ce195adb6976d69194cf10c3d337eb2e7:refs/remotes/origin/master
-git -C pmaports checkout -b master --track origin/master
+git -C pmaports fetch --depth 1 origin ea0a1f0ce195adb6976d69194cf10c3d337eb2e7:refs/remotes/origin/main
+git -C pmaports checkout -b main --track origin/main
 cp -a device/testing/device-xiaomi-angelican pmaports/device/testing/
 cp -a device/testing/linux-xiaomi-angelican pmaports/device/testing/
 pmbootstrap --aports "$PWD/pmaports" init
