@@ -23,11 +23,18 @@ jobs:
             -v "$RUNNER_TEMP/pmbootstrap:/work" \
             -w /src alpine:edge sh -euxc '
               apk add --no-cache git openssl pmbootstrap
-              git config --global --add safe.directory /src
               mkdir -p /root/.config /src/artifacts
+              git init /pmaports
+              git -C /pmaports remote add origin https://gitlab.postmarketos.org/postmarketOS/pmaports.git
+              git -C /pmaports fetch --depth 1 origin ea0a1f0ce195adb6976d69194cf10c3d337eb2e7:refs/remotes/origin/master
+              git -C /pmaports checkout -b master --track origin/master
+              test ! -e /pmaports/device/testing/device-xiaomi-angelican
+              test ! -e /pmaports/device/testing/linux-xiaomi-angelican
+              cp -a /src/device/testing/device-xiaomi-angelican /pmaports/device/testing/
+              cp -a /src/device/testing/linux-xiaomi-angelican /pmaports/device/testing/
               cat > /root/.config/pmbootstrap_v3.cfg <<EOF
           [pmbootstrap]
-          aports=/src
+          aports=/pmaports
           device=xiaomi-angelican
           ui=none
           user=builder
