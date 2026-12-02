@@ -29,6 +29,7 @@ _outdir="out"
 source="
 	$pkgname-$_commit.tar.gz::https://github.com/steftim/$_repository/archive/$_commit.tar.gz
 	config-pmos.fragment
+	python3-drvgen.patch
 "
 builddir="$srcdir/$_repository-$_commit"
 
@@ -43,7 +44,7 @@ prepare() {
 
 build() {
 	unset LDFLAGS
-	make O="$_outdir" ARCH="$_carch" CC="${CC:-gcc}" \
+	make O="$_outdir" ARCH="$_carch" CC="${CC:-gcc}" python=python3 \
 		KBUILD_BUILD_VERSION="$((pkgrel + 1))-postmarketOS" \
 		Image.gz-dtb dtbs modules
 }
@@ -52,13 +53,14 @@ package() {
 	downstreamkernel_package "$builddir" "$pkgdir" "$_carch" \
 		"$_flavor" "$_outdir"
 
-	make dtbs_install O="$_outdir" ARCH="$_carch" \
+	make dtbs_install O="$_outdir" ARCH="$_carch" python=python3 \
 		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
-	make modules_install O="$_outdir" ARCH="$_carch" \
+	make modules_install O="$_outdir" ARCH="$_carch" python=python3 \
 		INSTALL_MOD_PATH="$pkgdir" INSTALL_MOD_STRIP=1
 }
 
 sha512sums="
 AE1C4A05DCFF18114B921E99267D4AC4AF30FCDC414D0052ACDBB1ED114BD72C94136A41B2C70906363BFFEBF7AF04E27A39EADC19B7830BFAACD034A98A4A7F  linux-xiaomi-angelican-7b1c75eac39a268307812e9f3aec3fe32dd87af1.tar.gz
 3070FA8963522BCFC61DF2B3571E4FBA3B8958666A2F4F46C7D65145604C8B3A1FBB315B2D99B76494A57DCA47FD4E80B43A2D0DBFD478B5A4A7CADB9ADC03FF  config-pmos.fragment
+9CA1DE8F6275800142E468365D5987F6470DBE46C0764799288981E80BD064D84CD5056ECBF62C32AE620AD79F398453AC56EA1013EFC4FB7DADE3A431B67AA5  python3-drvgen.patch
 "

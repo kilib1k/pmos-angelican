@@ -1,0 +1,126 @@
+--- a/tools/dct/DrvGen.py
++++ b/tools/dct/DrvGen.py
+@@ -18,32 +18,48 @@
+ import subprocess
+ import xml.dom.minidom
+ 
++import builtins
++import configparser
++import string
++
++# Legacy config files may contain duplicate keys.
++class LegacyConfigParser(configparser.ConfigParser):
++    def __init__(self, *args, **kwargs):
++        kwargs.setdefault("strict", False)
++        super().__init__(*args, **kwargs)
++configparser.ConfigParser = LegacyConfigParser
++
++sys.modules["ConfigParser"] = configparser
++string.atoi = int
++builtins.cmp = lambda left, right: (left > right) - (left < right)
++sys.path.append(os.path.join(os.path.dirname(__file__), "obj"))
++
+ sys.dont_write_bytecode = True
+ 
+ sys.path.append('.')
+ sys.path.append('..')
+ 
+-from obj.ChipObj import ChipObj
+-from obj.ChipObj import Everest
+-from obj.ChipObj import Olympus
+-from obj.ChipObj import MT6757_P25
+-from obj.ChipObj import Rushmore
+-from obj.ChipObj import Whitney
+-from obj.ChipObj import MT6759
+-from obj.ChipObj import MT6763
+-from obj.ChipObj import MT6750S
+-from obj.ChipObj import MT6758
+-from obj.ChipObj import MT6739
+-from obj.ChipObj import MT8695
+-from obj.ChipObj import MT6771
+-from obj.ChipObj import MT6775
+-from obj.ChipObj import MT6779
++from ChipObj import ChipObj
++from ChipObj import Everest
++from ChipObj import Olympus
++from ChipObj import MT6757_P25
++from ChipObj import Rushmore
++from ChipObj import Whitney
++from ChipObj import MT6759
++from ChipObj import MT6763
++from ChipObj import MT6750S
++from ChipObj import MT6758
++from ChipObj import MT6739
++from ChipObj import MT8695
++from ChipObj import MT6771
++from ChipObj import MT6775
++from ChipObj import MT6779
+ 
+ from utility.util import LogLevel
+ from utility.util import log
+ 
+ def usage():
+-    print '''
++    print('''
+ usage: DrvGen [dws_path] [file_path] [log_path] [paras]...
+ 
+ options and arguments:
+@@ -52,7 +68,7 @@
+ file_path   :    where you want to put generated files
+ log_path    :    where to store the log files
+ paras        :    parameter for generate wanted file
+-'''
++''')
+ 
+ def is_oldDws(path, gen_spec):
+     if not os.path.exists(path):
+@@ -61,7 +77,7 @@
+ 
+     try:
+         root = xml.dom.minidom.parse(dws_path)
+-    except Exception, e:
++    except Exception as e:
+         log(LogLevel.warn, '%s is not xml format, try to use old DCT!' %(dws_path))
+         if len(gen_spec) == 0:
+             log(LogLevel.warn, 'Please use old DCT UI to gen all files!')
+--- a/tools/dct/utility/util.py
++++ b/tools/dct/utility/util.py
+@@ -27,11 +27,11 @@
+ 
+ def log(level, msg):
+     if level == LogLevel.info:
+-        print LEVEL_INFO + msg
++        print(LEVEL_INFO + msg)
+     elif level == LogLevel.warn:
+-        print LEVEL_WARN + msg
++        print(LEVEL_WARN + msg)
+     elif level == LogLevel.error:
+-        print LEVEL_ERROR + msg
++        print(LEVEL_ERROR + msg)
+ 
+ def compare(value):
+     lst = re.findall(r'\d+', value)
+--- a/tools/dct/obj/AdcObj.py
++++ b/tools/dct/obj/AdcObj.py
+@@ -17,7 +17,7 @@
+ import string
+ import xml.dom.minidom
+ 
+-from obj.ModuleObj import ModuleObj
++from ModuleObj import ModuleObj
+ from utility.util import log
+ from utility.util import LogLevel
+ from utility.util import sorted_key
+--- a/tools/dct/obj/EintObj.py
++++ b/tools/dct/obj/EintObj.py
+@@ -25,8 +25,8 @@
+ from utility.util import LogLevel
+ from utility.util import compare
+ 
+-from obj.ModuleObj import ModuleObj
+-from obj.GpioObj import GpioObj
++from ModuleObj import ModuleObj
++from GpioObj import GpioObj
+ 
+ class EintObj(ModuleObj):
+     def __init__(self, gpio_obj):
