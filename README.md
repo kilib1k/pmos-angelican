@@ -43,16 +43,21 @@ files, and pmbootstrap logs as a workflow artifact.
 
 The recipes and image-generation path are build targets, not a claim of a
 working device bring-up. The kernel config includes the MT6765 base DTB and
-Angelican overlay from the pinned source; the port enables devtmpfs and a
-virtual console for a Linux userspace. The fastboot offsets and userdata
-mapping originate in an earlier port and have not been verified on hardware.
+Angelican overlay from the pinned source. The device package requests a gzip
+initramfs for the legacy 4.9 kernel, and the kernel package creates a DTBO
+image for the Angelican overlay. The boot image uses Android header v2 to
+carry the MT6765 base DTB. The port enables devtmpfs and a virtual console for
+a Linux userspace. The fastboot offsets and userdata mapping originate in an
+earlier port and have not been verified on hardware.
 
-The intended pmbootstrap flashing commands are `pmbootstrap flasher flash_kernel`
-and `pmbootstrap flasher flash_rootfs` (the latter targets `userdata` here).
-Do not run them until the boot-image layout and partition
-mapping have been checked against the exact phone variant and you have a
-recoverable stock backup: flashing the rootfs overwrites user data. No boot,
-display, touchscreen, storage, modem,
-Wi-Fi/Bluetooth, NFC, camera, or charging behavior has been hardware-tested.
+The generated components are the boot image, `dtbo.img`, and rootfs image.
+The corresponding pmbootstrap operations are `pmbootstrap flasher flash_kernel`,
+`pmbootstrap flasher flash_dtbo`, and `pmbootstrap flasher flash_rootfs` (the
+latter targets `userdata` here). Do not run them until the boot-image layout
+and partition mapping have been checked against the exact phone variant and
+you have a recoverable stock backup: flashing the rootfs overwrites user data.
+A tested phone has returned to fastboot shortly after showing the Redmi logo;
+successful Linux boot and display, touchscreen, storage, modem, Wi-Fi/Bluetooth,
+NFC, camera, or charging behavior remain unverified.
 Wi-Fi, Bluetooth, graphics, and other vendor peripherals may require firmware
 that this repository deliberately does not redistribute.

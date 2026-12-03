@@ -69,6 +69,33 @@ jobs:
               pmbootstrap --as-root --assume-yes --config /root/.config/pmbootstrap_v3.cfg --jobs 2 install --no-recommends --no-sshd --password "$ci_password"
             '
 
+      - name: Verify boot image packaging
+        run: |
+          python3 - "$RUNNER_TEMP/pmbootstrap/chroot_rootfs_xiaomi-angelican/boot/boot.img" "$RUNNER_TEMP/pmbootstrap/chroot_rootfs_xiaomi-angelican/boot/dtbo.img" <<'PY'
+          import gzip
+          import os
+          import struct
+          import sys
+
+          boot_path, dtbo_path = sys.argv[1:]
+          with open(boot_path, "rb") as boot_file:
+              boot = boot_file.read()
+
+          assert boot[:8] == b"ANDROID!", "boot.img has no Android boot image header"
+          page_size = struct.unpack_from("<I", boot, 36)[0]
+          header_version = struct.unpack_from("<I", boot, 40)[0]
+          kernel_size = struct.unpack_from("<I", boot, 8)[0]
+          ramdisk_size = struct.unpack_from("<I", boot, 16)[0]
+          assert page_size == 2048, f"unexpected boot page size: {page_size}"
+          assert header_version == 2, f"unexpected boot header version: {header_version}"
+          ramdisk_offset = page_size + ((kernel_size + page_size - 1) // page_size) * page_size
+          ramdisk = boot[ramdisk_offset:ramdisk_offset + ramdisk_size]
+          assert ramdisk[:2] == b"\x1f\x8b", f"ramdisk is not gzip: {ramdisk[:4].hex()}"
+          gzip.decompress(ramdisk)
+          assert os.path.isfile(dtbo_path) and os.path.getsize(dtbo_path) > 0, "dtbo.img is missing or empty"
+          print(f"Verified Android header v{header_version}; gzip ramdisk; DTBO image ({os.path.getsize(dtbo_path)} bytes)")
+          PY
+
       - name: Upload packages, images, and build logs
         if: always()
         uses: actions/upload-artifact@v4

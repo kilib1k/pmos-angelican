@@ -11,6 +11,7 @@ url="https://github.com/steftim/kernel_xiaomi_angelican"
 license="GPL-2.0-only"
 options="!strip !check !tracedeps pmb:cross-native"
 makedepends="
+	android-tools-mkdtboimg
 	bash
 	bc
 	bison
@@ -56,6 +57,10 @@ package() {
 		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
 	make modules_install O="$_outdir" ARCH="$_carch" python=python3 \
 		INSTALL_MOD_PATH="$pkgdir" INSTALL_MOD_STRIP=1
+
+	dtbodir="$builddir"/$_outdir/arch/arm64/boot/dts/mediatek
+	mkdtboimg create "$pkgdir"/boot/dtbo.img --page_size=2048 \
+		"$dtbodir"/angelican.dtb
 }
 
 sha512sums="

@@ -29,10 +29,14 @@ deviceinfo_flash_offset_tags="0x07808000"
 deviceinfo_bootimg_qcdt="false"
 deviceinfo_bootimg_dtb_second="false"
 
-# The pinned kernel config appends the MT6765 base DTB and Angelican overlay.
-deviceinfo_dtb="mediatek/angelican"
+# The kernel uses the MT6765 base DTB and builds Angelican as a DTBO overlay.
+deviceinfo_dtb="mediatek/mt6765"
 deviceinfo_append_dtb="false"
+deviceinfo_header_version="2"
+deviceinfo_flash_offset_dtb="0x07808000"
 
 # Flashing related
 deviceinfo_flash_sparse="true"
 deviceinfo_flash_fastboot_partition_rootfs="userdata"
+deviceinfo_flash_fastboot_partition_dtbo="dtbo"
+deviceinfo_initfs_compression="gzip"
