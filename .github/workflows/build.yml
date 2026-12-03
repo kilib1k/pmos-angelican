@@ -47,8 +47,9 @@ jobs:
                 set +e
                 {
                   find /work/packages -type f -name "*.apk" -print
-                  find /work -type d \( -name "chroot_*" -o -name "cache_apk_*" \) -prune -o \
-                    -type f \( -name "*.img" -o -name "*.zip" -o -name "*.log" -o -name "log.txt" \) -print
+                  find /work -type f -name "*.img" -print
+                  find /work -type d -name "cache_apk_*" -prune -o \
+                    -type f \( -name "*.zip" -o -name "*.log" -o -name "log.txt" \) -print
                 } |
                   while IFS= read -r file; do
                     relative=${file#/work/}
